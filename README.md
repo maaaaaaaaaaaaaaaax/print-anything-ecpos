@@ -268,7 +268,7 @@ Heavy tools run through a `ProcessRunner` port: async subprocess, hard timeout, 
 
 Every converted document gets a `Provenance` block first (source label, original URL if any, timestamp). Whether it prints is a formatting setting.
 
-A future speech converter (`VoiceConverter`) slots in as one more implementation of `Converter`.
+`VoiceConverter` handles Telegram voice messages: local whisper.cpp transcription (multilingual tiny model by default) and the transcript prints as one plain paragraph. Pi setup is in `deploy/README.md`.
 
 ### 5.3 formatting
 

@@ -13,7 +13,7 @@ from printbot.kernel.print_plan import (
     TextStyle,
 )
 from printbot.kernel.printer_profile import FontMetrics, PrinterProfile, UsbId
-from printbot.kernel.sources import Source, TextSource
+from printbot.kernel.sources import Source, TextSource, VoiceSource
 
 __all__ = [
     "Alignment",
@@ -38,4 +38,5 @@ __all__ = [
     "TextSource",
     "TextStyle",
     "UsbId",
+    "VoiceSource",
 ]

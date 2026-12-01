@@ -8,7 +8,11 @@ Composition root. The only package that knows concrete classes and may import ev
 `MIGRATIONS_DIRECTORY`, `PRINTER_BACKEND`, and `PRINTER_PROFILE`. The backend defaults to `fake`;
 `usb` constructs the configured python-escpos adapter.
 
-The runtime initializes SQLite, selects the printer, wires the plain-text converter, planner,
+Voice settings: `WHISPER_BINARY`, `WHISPER_MODEL_PATH` (default `models/ggml-tiny-q5_1.bin`),
+`FFMPEG_BINARY`, `VOICE_LANGUAGE` (`auto` or a two-letter code), `VOICE_MAX_SECONDS` (60), and
+`VOICE_TIMEOUT_SECONDS` (300). Setup on the Pi is described in `deploy/README.md`.
+
+The runtime initializes SQLite, selects the printer, wires the source converter (plain text and whisper.cpp voice), planner,
 notifier, job service, and workers, then starts long polling under one task group. One conversion
 worker and one print worker run with the dispatcher. Printer, database, and bot resources are
 closed when polling exits or fails.

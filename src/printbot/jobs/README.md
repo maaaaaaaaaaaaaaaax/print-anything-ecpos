@@ -4,8 +4,9 @@ Job lifecycle: model, state machine, repository and notifier ports, conversion a
 
 ## Current implementation
 
-`JobService` validates and submits `NewJob` values. `JobRepository` and `Notifier` are ports owned by
-this package. Jobs use `RECEIVED -> CONVERTING -> READY -> PRINTING -> DONE`; conversion and printer
+`JobService` validates and submits `NewJob` values from text (`submit`) or a downloaded voice file
+path (`submit_voice`). A job's `source` is a `Source` (text or voice); the conversion worker passes
+it to a `Converter` port. `JobRepository` and `Notifier` are ports owned by this package. Jobs use `RECEIVED -> CONVERTING -> READY -> PRINTING -> DONE`; conversion and printer
 errors move the job to `FAILED`.
 
 The conversion worker claims one received job, converts its source, plans it for the configured

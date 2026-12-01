@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, ClassVar
 
-from aiogram.types import Chat, Message, Update, User
+from aiogram.types import Chat, Message, Update, User, Voice
 
 from printbot.app import Config, run
 
@@ -94,4 +94,61 @@ async def test_run_wires_text_job_to_fake_print_and_stops_workers(
     assert not (data_dir / "prints" / "print-0001.png").exists()
     assert not (data_dir / "prints").exists()
     assert len(RecordingBot.instances[0].documents) == 1
+    assert (42, "Printed.") in RecordingBot.instances[0].messages
+
+
+class FakeTranscriber:
+    def __init__(self, _settings: object) -> None:
+        pass
+
+    async def transcribe(self, path: Path) -> str:
+        assert path.read_bytes() == b"audio"
+        return "hello from voice"
+
+
+async def test_run_wires_voice_job_to_fake_print(monkeypatch, tmp_path: Path) -> None:
+    RecordingBot.instances.clear()
+    data_dir = tmp_path / "data"
+    config = Config(
+        telegram_token="123:secret",
+        allowed_user_ids="42",
+        data_dir=data_dir,
+        printer_backend="fake",
+        printer_profile="tm_t88iv",
+        migrations_directory=Path("migrations"),
+    )
+    voice_update = Update(
+        update_id=8,
+        message=Message(
+            message_id=2,
+            date=datetime.now(UTC),
+            chat=Chat(id=42, type="private"),
+            from_user=User(id=42, is_bot=False, first_name="Test"),
+            voice=Voice(file_id="f", file_unique_id="u", duration=5, file_size=100),
+        ),
+    )
+
+    async def download(*_args: object, destination: Path, **_kwargs: object) -> None:
+        destination.write_bytes(b"audio")
+
+    async def poll_once(bot: Bot, dispatcher: Dispatcher) -> None:
+        assert isinstance(bot, RecordingBot)
+        try:
+            await dispatcher.feed_update(bot, voice_update)
+            for _ in range(100):
+                if (42, "Printed.") in bot.messages and bot.documents:
+                    return
+                await asyncio.sleep(0.01)
+            raise AssertionError("voice job did not finish")
+        finally:
+            await bot.session.close()
+
+    monkeypatch.setattr(RecordingBot, "download", download, raising=False)
+    monkeypatch.setattr("printbot.app.runtime.Bot", RecordingBot)
+    monkeypatch.setattr("printbot.app.runtime.run_polling", poll_once)
+    monkeypatch.setattr("printbot.app.runtime.WhisperCppTranscriber", FakeTranscriber)
+
+    await run(config)
+
+    assert not (data_dir / "voice" / "8.ogg").exists()
     assert (42, "Printed.") in RecordingBot.instances[0].messages

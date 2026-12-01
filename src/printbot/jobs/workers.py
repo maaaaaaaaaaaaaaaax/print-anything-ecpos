@@ -4,7 +4,7 @@ from pathlib import Path
 
 from printbot.ingest import ConversionError
 from printbot.jobs.models import JobPatch
-from printbot.jobs.ports import JobRepository, Notifier, TextConverter, TextPlanner
+from printbot.jobs.ports import Converter, JobRepository, Notifier, TextPlanner
 from printbot.jobs.state import JobStatus
 from printbot.kernel import PrinterProfile
 from printbot.printing import Printer, PrinterError
@@ -16,7 +16,7 @@ class ConversionWorker:
     def __init__(
         self,
         repository: JobRepository,
-        converter: TextConverter,
+        converter: Converter,
         planner: TextPlanner,
         profile: PrinterProfile,
         notifier: Notifier,
