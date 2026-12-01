@@ -14,6 +14,12 @@ class Config(BaseSettings):
     migrations_directory: Path = Path("migrations")
     printer_backend: Literal["fake", "usb"] = "fake"
     printer_profile: str = "tm_t88v"
+    whisper_binary: str = "whisper-cli"
+    whisper_model_path: Path = Path("models/ggml-tiny-q5_1.bin")
+    ffmpeg_binary: str = "ffmpeg"
+    voice_language: str = Field(default="auto", pattern=r"^(auto|[a-z]{2})$")
+    voice_max_seconds: int = Field(default=60, gt=0)
+    voice_timeout_seconds: float = Field(default=300.0, gt=0)
 
     @field_validator("telegram_token")
     @classmethod

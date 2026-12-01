@@ -7,6 +7,8 @@ from unittest.mock import AsyncMock
 from aiogram.types import Chat, Message, Update, User
 
 from printbot.app import Config, create_dispatcher
+from printbot.app.runtime import create_converter
+from printbot.ingest import SourceConverter
 
 if TYPE_CHECKING:
     from aiogram import Bot
@@ -74,3 +76,10 @@ async def test_rejected_update_is_dropped_before_registered_handler() -> None:
     await dispatcher.feed_update(cast("Bot", bot), message_update(7, "hello"))
 
     assert bot.calls == []
+
+
+def test_create_converter_builds_source_converter(monkeypatch) -> None:
+    monkeypatch.setenv("TELEGRAM_TOKEN", "123:secret")
+    monkeypatch.setenv("ALLOWED_USER_IDS", "42")
+
+    assert isinstance(create_converter(Config()), SourceConverter)

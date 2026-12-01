@@ -4,7 +4,7 @@ from typing import Protocol
 from printbot.ingest import Conversion
 from printbot.jobs.models import Job, JobPatch, NewJob
 from printbot.jobs.state import JobStatus
-from printbot.kernel import Document, PrinterProfile, PrintPlan, TextSource
+from printbot.kernel import Document, PrinterProfile, PrintPlan, Source
 
 
 class Clock(Protocol):
@@ -33,8 +33,8 @@ class Notifier(Protocol):
     async def job_output(self, job: Job, path: Path) -> bool: ...
 
 
-class TextConverter(Protocol):
-    async def convert(self, source: TextSource) -> Conversion: ...
+class Converter(Protocol):
+    async def convert(self, source: Source) -> Conversion: ...
 
 
 class TextPlanner(Protocol):

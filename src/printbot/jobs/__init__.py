@@ -1,9 +1,9 @@
 from printbot.jobs.models import Job, JobPatch, NewJob
 from printbot.jobs.ports import (
     Clock,
+    Converter,
     JobRepository,
     Notifier,
-    TextConverter,
     TextPlanner,
 )
 from printbot.jobs.service import JobService
@@ -19,6 +19,7 @@ __all__ = [
     "ALLOWED_TRANSITIONS",
     "Clock",
     "ConversionWorker",
+    "Converter",
     "InvalidJobTransitionError",
     "Job",
     "JobPatch",
@@ -28,7 +29,6 @@ __all__ = [
     "NewJob",
     "Notifier",
     "PrintWorker",
-    "TextConverter",
     "TextPlanner",
     "transition_job_status",
 ]

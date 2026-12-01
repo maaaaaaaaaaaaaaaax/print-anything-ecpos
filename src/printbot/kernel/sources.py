@@ -17,4 +17,9 @@ class TextSource(Frozen):
         return value
 
 
-Source = Annotated[TextSource, Field(discriminator="kind")]
+class VoiceSource(Frozen):
+    kind: Literal["voice"] = "voice"
+    path: Annotated[str, Field(min_length=1)]
+
+
+Source = Annotated[TextSource | VoiceSource, Field(discriminator="kind")]

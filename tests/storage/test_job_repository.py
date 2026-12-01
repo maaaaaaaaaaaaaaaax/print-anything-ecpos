@@ -1,10 +1,11 @@
 import asyncio
+import sqlite3
 from pathlib import Path
 
 import pytest
 
 from printbot.jobs import JobPatch, JobStatus, NewJob
-from printbot.kernel import Document, Paragraph, Run, TextSource
+from printbot.kernel import Document, Paragraph, Run, TextSource, VoiceSource
 from printbot.storage import SQLiteJobRepository
 
 MIGRATIONS = Path("migrations")
@@ -99,3 +100,32 @@ async def test_stale_transition_does_not_mutate_job(repository: SQLiteJobReposit
 
     assert transitioned is None
     assert await repository.get(job.id) == job
+
+
+async def test_repository_persists_voice_job(repository: SQLiteJobRepository) -> None:
+    created = await repository.add(
+        NewJob(
+            chat_id=42,
+            telegram_update_id=9,
+            source=VoiceSource(path="/data/voice/9.ogg"),
+            created_at=9.0,
+        )
+    )
+
+    assert created is not None
+    assert created.source == VoiceSource(path="/data/voice/9.ogg")
+    assert await repository.get(created.id) == created
+
+
+async def test_repository_loads_legacy_text_row(
+    repository: SQLiteJobRepository, tmp_path: Path
+) -> None:
+    created = await repository.add(new_job(1))
+    assert created is not None
+    with sqlite3.connect(tmp_path / "printbot.sqlite3") as connection:
+        connection.execute(
+            "UPDATE jobs SET source_json = ? WHERE id = ?",
+            ('{"kind":"text","text":"hello"}', created.id),
+        )
+
+    assert await repository.get(created.id) == created

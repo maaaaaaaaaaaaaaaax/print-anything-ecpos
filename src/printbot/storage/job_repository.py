@@ -4,11 +4,14 @@ import time
 from pathlib import Path
 
 import aiosqlite
+from pydantic import TypeAdapter
 
 from printbot.jobs import Job, JobPatch, JobStatus, NewJob, transition_job_status
 from printbot.jobs.ports import Clock
-from printbot.kernel import Document, TextSource
+from printbot.kernel import Document, Source
 from printbot.storage.migrations import apply_migrations
+
+_SOURCE_ADAPTER: TypeAdapter[Source] = TypeAdapter(Source)
 
 
 class SQLiteJobRepository:
@@ -175,7 +178,7 @@ def _job_from_row(row: sqlite3.Row) -> Job:
         id=row["id"],
         chat_id=row["chat_id"],
         telegram_update_id=row["telegram_update_id"],
-        source=TextSource.model_validate_json(row["source_json"]),
+        source=_SOURCE_ADAPTER.validate_json(row["source_json"]),
         status=JobStatus(row["status"]),
         document=Document.model_validate_json(document_json) if document_json else None,
         estimated_length_mm=row["estimated_length_mm"],

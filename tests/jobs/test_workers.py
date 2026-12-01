@@ -6,7 +6,7 @@ import pytest
 from printbot.formatting import plan_text
 from printbot.ingest import ConversionError, PlainTextConverter
 from printbot.jobs import ConversionWorker, JobService, JobStatus, PrintWorker
-from printbot.kernel import PrintPlan
+from printbot.kernel import PrintPlan, VoiceSource
 from printbot.printing import PrinterExecutionError, PrinterStatus, load_bundled_profile
 from printbot.storage import SQLiteJobRepository
 
@@ -163,3 +163,13 @@ async def test_typed_conversion_failure_marks_job_failed(
     assert failed.status is JobStatus.FAILED
     assert failed.error == "invalid text"
     assert notifier.statuses[-1] is JobStatus.FAILED
+
+
+async def test_service_submits_voice_job_with_path(repository: SQLiteJobRepository) -> None:
+    service = JobService(repository, clock=lambda: 1.0)
+
+    job = await service.submit_voice(chat_id=42, telegram_update_id=11, path="/data/voice/11.ogg")
+
+    assert job is not None
+    assert job.source == VoiceSource(path="/data/voice/11.ogg")
+    assert job.status is JobStatus.RECEIVED
